@@ -30,8 +30,6 @@ html,body{height:100%}
 body{
   margin:0; color:var(--ink); font-family:var(--font-body); font-size:16px;
   background-color:var(--plate);
-  background-image:radial-gradient(var(--dot) 1.4px, transparent 1.6px);
-  background-size:22px 22px;
   padding-block:14px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
@@ -56,12 +54,12 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .title span.gap{background:none; border:0; box-shadow:none; padding:0 .05em}
 .sub{margin:14px 0 0; font-size:clamp(15px,1.7vw,20px); font-weight:700; color:var(--mute)}
 .topr{display:flex; align-items:flex-end; gap:14px}
-.hero{height:clamp(70px,11vh,120px); width:auto; display:block; transform:rotate(4deg)}
+.hero{height:clamp(70px,11vh,120px); width:auto; display:block; transform:rotate(4deg); animation:none!important}
 .lvl{display:flex; align-items:center; gap:10px; background:var(--ink); color:#fff; border-radius:999px; padding:8px 16px 8px 10px; font-weight:800}
 .lvl i{font-style:normal; background:var(--no); border-radius:999px; padding:3px 12px}
 
 .grid{flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:20px 22px; padding-bottom:10px}
-@media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:minmax(0,min(100%,600px)); align-content:center}}
 @media (max-width:600px){#menu{overflow-y:auto} .grid{grid-template-columns:1fr; grid-auto-rows:auto; flex:none} .key{min-height:230px}}
 .key{
   position:relative; text-align:left; cursor:pointer; background:var(--cap);
@@ -81,7 +79,7 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .card.rules{text-align:left; max-width:640px; align-items:stretch; max-height:100%; overflow-y:auto}
 .card.rules h2{text-align:left; padding-right:90px}
 .card.rules{position:relative}
-.rules ol{padding-right:64px}
+.rules ol{padding-right:96px}
 .ibow{position:absolute; right:16px; top:10px; height:84px; width:auto; pointer-events:none}
 #intro:not([hidden]) .ibow{animation:flyIn .5s .1s cubic-bezier(.2,.9,.3,1.2) both}
 .rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; counter-reset:r}
@@ -108,7 +106,7 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .key .go{align-self:flex-start; font-weight:800; font-size:15px; background:var(--ink); color:#fff; border-radius:10px; padding:6px 12px}
 .key .band .who{order:1; margin-right:10px} .key .band .glyph{order:3}
 .foot{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:13px; font-weight:800; color:var(--mute); border-top:2px dashed var(--dot); padding-top:10px}
-.num.warn{background:var(--no); color:#fff; animation:pulse .5s ease-in-out infinite alternate}
+.num.warn{background:var(--no); color:#fff}
 @keyframes pulse{to{transform:scale(1.06)}}
 
 /* 게임 화면 */
@@ -129,8 +127,8 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 #result{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(21,23,29,.55); z-index:5}
 #result .card{max-height:100%; overflow-y:auto}
 .rimg{height:clamp(70px,15vh,140px); width:auto; display:block; margin-bottom:-4px}
-.rewards{display:flex; gap:12px; width:100%; flex-wrap:wrap}
-.rw{flex:1 1 200px; border:var(--b); border-radius:14px; padding:10px 14px; display:flex; align-items:center; gap:12px; text-align:left; box-shadow:0 4px 0 var(--ink)}
+.rewards{display:flex; flex-direction:column; gap:10px; width:100%}
+.rw{flex:none; border:var(--b); border-radius:14px; padding:10px 14px; display:flex; align-items:center; gap:12px; text-align:left; box-shadow:0 4px 0 var(--ink)}
 .rw.yong{background:var(--hot)} .rw.basic{background:var(--plate)}
 .rw .mini{flex:none; width:54px; height:48px; border:var(--b); border-radius:11px; box-shadow:0 5px 0 var(--ink); background:var(--cap); display:block; overflow:hidden; position:relative}
 .rw .mini:before{content:""; position:absolute; inset:5px 6px 8px; border-radius:7px; background:var(--plate)}
@@ -190,10 +188,10 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
       <div class="topr"><img class="hero" id="hero" alt="용돌이" hidden><div class="lvl">난이도: <i>지옥</i></div></div>
     </div>
     <div class="grid">
-      <button class="key" data-game="tug" style="--c:#ff9aa0"><span class="band"><span class="who">2인</span><span class="glyph">↔</span></span><span class="body"><span class="legend">키캡 줄다리기</span><span class="desc">2명이 좌우에서 빠르게 연타!</span><canvas class="pic" data-pic="tug" aria-hidden="true"></canvas><span class="go">터치해서 도전 ▸</span></span></button>
-      <button class="key" data-game="mole" style="--c:#ffc61a"><span class="band"><span class="who">1인</span><span class="glyph">✕</span></span><span class="body"><span class="legend">용돌이 두더지</span><span class="desc">깨어 있는 용돌이만 빠르게 터치!</span><canvas class="pic" data-pic="mole" aria-hidden="true"></canvas><span class="go">터치해서 도전 ▸</span></span></button>
-      <button class="key" data-game="timing" style="--c:#7ee0b2"><span class="band"><span class="who">1인</span><span class="glyph">◎</span></span><span class="body"><span class="legend">저스트 클릭</span><span class="desc">초록 구간에 맞춰 정확하게 터치!</span><canvas class="pic" data-pic="timing" aria-hidden="true"></canvas><span class="go">터치해서 도전 ▸</span></span></button>
-      <button class="key" data-game="rush" style="--c:#9db8ff"><span class="band"><span class="who">1인</span><span class="glyph">N·S</span></span><span class="body"><span class="legend">자석 러시아워</span><span class="desc">차를 움직여 용돌이 탈출!</span><canvas class="pic" data-pic="rush" aria-hidden="true"></canvas><span class="go">터치해서 도전 ▸</span></span></button>
+      <button class="key" data-game="tug" style="--c:#ff9aa0"><span class="band"><span class="who">2인</span><span class="glyph">↔</span></span><span class="body"><span class="legend">키캡 줄다리기</span><span class="desc">2명이 좌우에서 빠르게 연타!</span><canvas class="pic" data-pic="tug" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></button>
+      <button class="key" data-game="mole" style="--c:#ffc61a"><span class="band"><span class="who">1인</span><span class="glyph">✕</span></span><span class="body"><span class="legend">용돌이 두더지</span><span class="desc">깨어 있는 용돌이만 빠르게 터치!</span><canvas class="pic" data-pic="mole" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></button>
+      <button class="key" data-game="timing" style="--c:#7ee0b2"><span class="band"><span class="who">1인</span><span class="glyph">◎</span></span><span class="body"><span class="legend">저스트 클릭</span><span class="desc">초록 구간에 맞춰 정확하게 터치!</span><canvas class="pic" data-pic="timing" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></button>
+      <button class="key" data-game="rush" style="--c:#9db8ff"><span class="band"><span class="who">1인</span><span class="glyph">N·S</span></span><span class="body"><span class="legend">자석 러시아워</span><span class="desc">차를 움직여 용돌이 탈출!</span><canvas class="pic" data-pic="rush" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></button>
     </div>
     <div class="foot"><span>물리학 실험부 · 2026 용인 AI·과학 페스타</span><span>통과: 용돌이 키캡 제작권 · 미통과: 일반 키캡 · 도전은 1인 1회</span></div>
   </section>
@@ -285,12 +283,26 @@ try{const he=document.getElementById('hero'); he.src=IMG_SRC.point||IMG_SRC.hell
 Object.keys(IMG_SRC).forEach(function(k){const im=new Image(); im.onload=function(){if(typeof drawPics==='function')drawPics();}; im.src=IMG_SRC[k]; IMG[k]=im;});
 function imgOk(k){const im=IMG[k]; return im&&im.complete&&im.naturalWidth>0;}
 /* (cx, bottom)에 높이 h로 그리기 */
+/* 성능: 그림을 그릴 크기로 한 번만 줄여 저장해 두고 재사용 */
+const SCALED={};
+function scaled(k,h){
+  const im=IMG[k], hh=Math.max(8,Math.round(h/12)*12), key=k+'@'+hh;
+  let cv=SCALED[key];
+  if(!cv){
+    const ww=Math.max(1,Math.round(hh*im.naturalWidth/im.naturalHeight));
+    cv=document.createElement('canvas'); cv.width=ww; cv.height=hh;
+    const g=cv.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,ww,hh);
+    SCALED[key]=cv;
+  }
+  return cv;
+}
 function drawYong(c,k,cx,bottom,h,o){
   if(!imgOk(k))return false;
   o=o||{};
   const im=IMG[k], w=h*im.naturalWidth/im.naturalHeight, sx=(o.sx||1)*(o.flip?-1:1), sy=o.sy||1;
-  c.save(); c.imageSmoothingQuality='high'; c.translate(cx,bottom); if(o.rot)c.rotate(o.rot); c.scale(sx,sy);
-  c.drawImage(im,-w/2,-h,w,h); c.restore(); return true;
+  const src=c===ctx?scaled(k,h):im;
+  c.save(); c.translate(cx,bottom); if(o.rot)c.rotate(o.rot); c.scale(sx,sy);
+  c.drawImage(src,-w/2,-h,w,h); c.restore(); return true;
 }
 function drawFake(c,cx,bottom,h){
   if(!drawYong(c,'sleep',cx,bottom,h))drawKey(c,cx,bottom-h/2,h*0.8,{face:'bad'});
@@ -337,8 +349,6 @@ function txt(s,x,y,size,color,align,maxW,font){
   if(maxW)ctx.fillText(s,x,y,maxW); else ctx.fillText(s,x,y);
 }
 function dots(){
-  ctx.fillStyle=COL.dot; const g=22;
-  for(let y=g/2;y<H;y+=g)for(let x=g/2;x<W;x+=g){ctx.fillRect(x-1,y-1,2,2);}
   [[16,16],[W-16,16],[16,H-16],[W-16,H-16]].forEach(function(p){
     ctx.fillStyle='#c4cad6'; ctx.strokeStyle=COL.ink; ctx.lineWidth=1.5;
     ctx.beginPath(); ctx.arc(p[0],p[1],6,0,6.2832); ctx.fill(); ctx.stroke();
@@ -349,7 +359,7 @@ function dots(){
 let confetti=[];
 function burst(){
   const cols=[COL.hot,COL.n,COL.s,COL.ok,'#ffffff'];
-  for(let i=0;i<40;i++)confetti.push({x:W/2,y:H*0.45,vx:(Math.random()-0.5)*900,vy:-Math.random()*800-200,r:Math.random()*6.28,vr:(Math.random()-0.5)*12,c:cols[i%5],s:6+Math.random()*7,t:0});
+  for(let i=0;i<24;i++)confetti.push({x:W/2,y:H*0.45,vx:(Math.random()-0.5)*900,vy:-Math.random()*800-200,r:Math.random()*6.28,vr:(Math.random()-0.5)*12,c:cols[i%5],s:6+Math.random()*7,t:0});
 }
 function drawConfetti(dt){
   confetti.forEach(function(p){
@@ -361,10 +371,10 @@ function drawConfetti(dt){
 }
 /* ===== 효과(흔들림, 파편, 멈칫, 글자 튀기) ===== */
 const FX={shake:0, freeze:0, parts:[], texts:[]};
-function shake(a){FX.shake=Math.max(FX.shake,a);}
+function shake(a){FX.shake=Math.max(FX.shake,a*0.5);}
 function hitstop(t){FX.freeze=Math.max(FX.freeze,t);}
 function sparks(x,y,col,n,spd,size){
-  n=n||10; spd=spd||420; size=size||6;
+  n=Math.ceil((n||10)/2); spd=spd||420; size=size||6;
   for(let i=0;i<n;i++){const a=Math.random()*6.2832, v=spd*(0.4+Math.random()*0.8);
     FX.parts.push({k:'spark',x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*0.25,t:0,life:0.45+Math.random()*0.3,c:col,s:size*(0.6+Math.random()*0.8),r:Math.random()*6.28});}
 }
@@ -433,7 +443,7 @@ function toast(s){
 }
 function resize(){
   const r=wrap.getBoundingClientRect();
-  W=Math.max(1,r.width); H=Math.max(1,r.height); dpr=Math.min(2.5,window.devicePixelRatio||1);
+  W=Math.max(1,r.width); H=Math.max(1,r.height); dpr=1;
   canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(cur&&cur.layout)cur.layout();
@@ -472,7 +482,7 @@ function openGame(g){
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
 }
 function loop(ts){
-  const rdt=Math.min(0.05,(ts-last)/1000); last=ts;
+  const rdt=Math.min(0.12,(ts-last)/1000); last=ts;
   let dt=rdt;
   if(FX.freeze>0){FX.freeze-=rdt; dt=0;}
   stepFX(rdt);
@@ -489,7 +499,7 @@ function loop(ts){
   ctx.restore();
   drawWarn();
   if(confetti.length)drawConfetti(rdt);
-  if(phase==='ready'||phase==='intro')drawReady();
+  if(phase==='ready')drawReady(); else if(phase==='intro'){ctx.fillStyle='rgba(21,23,29,.93)'; ctx.fillRect(0,0,W,H);}
   if(phase!=='menu')raf=requestAnimationFrame(loop);
 }
 function drawReady(){
@@ -599,7 +609,7 @@ const Tug={
   },
   down:function(x,y){
     const left=x<W/2;
-    this.rip.push({x:x,y:y,a:1,c:left?COL.n:COL.s});
+    if(this.rip.length<10)this.rip.push({x:x,y:y,a:1,c:left?COL.n:COL.s});
     if(this.wait){
       this.ok[left?'L':'R']=true; beep(left?440:560,0.06);
       sparks(x,y,left?COL.n:COL.s,8,300,5);
@@ -616,6 +626,7 @@ const Tug={
     if(this.p>=1)this.end('L'); else if(this.p<=-1)this.end('R');
   },
   end:function(why){
+    this.rip=[];
     let w=why;
     if(why==='time')w=this.p>0.03?'L':this.p<-0.03?'R':'D';
     if(w!=='D'){const sx=w==='L'?W*0.93:W*0.07; sparks(sx,H*0.5,COL.hot,30,700,9); ring(sx,H*0.5,COL.hot,120); shake(14); hitstop(0.12);}
@@ -638,7 +649,7 @@ const Tug={
     ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.moveTo(W/2-8,mid-th/2-14); ctx.lineTo(W/2+8,mid-th/2-14); ctx.lineTo(W/2,mid-th/2-4); ctx.closePath(); ctx.fill();
     const ms=Math.min(H*0.24,W*0.1);
     crossSocket(ctx,W*0.07,mid,ms,COL.n); crossSocket(ctx,W*0.93,mid,ms,COL.s);
-    const px=W/2+this.p*(W*0.36), ks=Math.min(H*0.3,W*0.14);
+    const px=W/2+this.p*(W*0.36), ks=Math.min(H*0.24,W*0.11);
     const kick=Math.max(0,1-(this.now-this.lastTap)*6), dir=this.dir||1;
     const br=Math.sin(this.now*5)*0.02, idle=this.now-this.lastTap;
     if(Math.abs(this.p)>0.06)this.face=this.p>0?1:-1;
@@ -794,12 +805,12 @@ const Timing={
     const T=CONFIG.timing, i=Math.min(r,T.sp.length-1);
     this.sp=T.sp[i]; this.zw=T.zw[i];
     this.final=r===T.rounds-1;
-    this.zc=0.2+Math.random()*0.6; this.t=Math.random()*2; this.state='run';
+    this.zc=0.2+Math.random()*0.6; this.t0=performance.now()-Math.random()*2000; this.t=0; this.state='run';
     if(this.final&&W>1){popText('보스 라운드!',W/2,H*0.5,COL.no,Math.min(90,H*0.13)); beep(220,0.2,'triangle');}
   },
-  pos:function(){const x=(this.t*this.sp)%2; return 1-Math.abs(1-x);},
+  pos:function(){this.t=(performance.now()-this.t0)/1000; const x=(this.t*this.sp)%2; return 1-Math.abs(1-x);},
   update:function(dt){
-    if(this.state==='run'){this.t+=dt;}
+    if(this.state==='run'){this.t=(performance.now()-this.t0)/1000;}
     else{
       this.fbT-=dt;
       if(this.fbT<=0){if(this.round>=CONFIG.timing.rounds)this.over(); else this.newRound();}
@@ -843,7 +854,7 @@ const Timing={
     for(let k=1;k<20;k++){const tx=bx+bw*k/20; ctx.beginPath(); ctx.moveTo(tx,by+bh*(k%5?0.7:0.55)); ctx.lineTo(tx,by+bh-4); ctx.stroke();}
     ctx.lineWidth=3; ctx.strokeStyle=COL.ink;
     const zx=bx+bw*(this.zc-this.zw/2), zw=bw*this.zw;
-    ctx.save(); ctx.shadowColor=this.final?COL.no:COL.ok; ctx.shadowBlur=this.final?12:6; ctx.fillStyle=this.final?'#ff8a3d':COL.ok; rr(ctx,zx,by,zw,bh,Math.min(bh/2,zw/2)); ctx.fill(); ctx.restore(); ctx.stroke();
+    ctx.save(); ctx.fillStyle=this.final?'#ff8a3d':COL.ok; rr(ctx,zx,by,zw,bh,Math.min(bh/2,zw/2)); ctx.fill(); ctx.restore(); ctx.stroke();
     if(this.final&&this.state==='run')txt('마지막 보스 라운드',W/2,H*0.22,Math.min(H*0.08,46),COL.no);
     const p=this.state==='run'?this.pos():this.mp;
     ctx.save(); ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.moveTo(bx+bw*p-9,by+bh+6); ctx.lineTo(bx+bw*p+9,by+bh+6); ctx.lineTo(bx+bw*p,by+bh-6); ctx.closePath(); ctx.fill(); ctx.restore();
@@ -1059,7 +1070,7 @@ const Rush={
     if(open){ctx.save(); ctx.globalAlpha=0.35+0.25*Math.sin(performance.now()/80); ctx.fillStyle=COL.ok; ctx.fillRect(ex,oy+bh-cs*0.5,cs,cs*0.5+eh+16); ctx.restore();}
     ctx.fillStyle=open?COL.ok:COL.hot; ctx.strokeStyle=COL.ink; ctx.lineWidth=3;
     rr(ctx,ex+cs*0.12,oy+bh+14,cs*0.76,eh,8); ctx.fill(); ctx.stroke();
-    txt(open?'열림!':'출구 ▼',ex+cs/2,oy+bh+14+eh/2,Math.min(18,cs*0.24),open?'#ffffff':COL.ink);
+    txt(open?'열림!':'출구',ex+cs/2,oy+bh+14+eh/2,Math.min(18,cs*0.24),open?'#ffffff':COL.ink);
     ctx.restore();
     /* 차 (출구로 나가는 중이면 판 밖으로 잘라서) */
     ctx.save(); ctx.beginPath(); ctx.rect(ox-6,oy-6,bw+12,bh+12); ctx.rect(ex,oy+bh,cs,H); ctx.clip();
@@ -1079,10 +1090,10 @@ replay($('menu'));
 function drawPics(){
   document.querySelectorAll('canvas.pic').forEach(function(cv){
     const r=cv.getBoundingClientRect(); if(r.width<2||r.height<2)return;
-    const d=Math.min(2.5,window.devicePixelRatio||1), w=r.width, h=r.height;
+    const d=Math.min(1.5,window.devicePixelRatio||1), w=r.width, h=r.height;
     cv.width=Math.round(w*d); cv.height=Math.round(h*d);
     const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h);
-    const k=Math.min(w/220,h/120), cx=w/2, cy=h/2;
+    const k=Math.min(w/200,h/120), cx=w/2, cy=h/2;
     c.save(); c.translate(cx,cy); c.scale(k,k); c.lineWidth=2.5; c.strokeStyle=COL.ink; c.lineJoin='round';
     const g=cv.dataset.pic;
     if(g==='tug'){
