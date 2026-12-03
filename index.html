@@ -76,10 +76,10 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .key .desc{font-size:clamp(14px,1.35vw,17px); line-height:1.35; font-weight:800; color:var(--mute); min-height:2.7em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all}
 .key .pic{flex:1 1 auto; min-height:60px; width:100%; height:100%; display:block}
 #intro{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(21,23,29,.55); z-index:6}
-.card.rules{text-align:left; max-width:640px; align-items:stretch; max-height:100%; overflow-y:auto}
-.card.rules h2{text-align:left; padding-right:90px}
+.card.rules{text-align:left; max-width:min(860px,92vw); align-items:stretch; max-height:100%; overflow-y:auto}
+.card.rules h2{text-align:left}
 .card.rules{position:relative}
-.rules ol{padding-right:96px}
+.rules ol{padding-right:0}
 .ibow{position:absolute; right:16px; top:10px; height:84px; width:auto; pointer-events:none}
 #intro:not([hidden]) .ibow{animation:flyIn .5s .1s cubic-bezier(.2,.9,.3,1.2) both}
 .rules ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; counter-reset:r}
@@ -173,7 +173,9 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 #result:not([hidden]) .rimg{animation:flyIn .5s .1s cubic-bezier(.2,.9,.3,1.2) both}
 #result:not([hidden]) .stamp{animation-delay:.5s}
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+@media (min-width:1300px){.rules li{font-size:24px} .goal{font-size:28px} .card.rules h2{font-size:56px} .card.rules .btn{font-size:24px; padding:14px 34px}}
+/* 스탠바이미: 게임 화면 밖 애니메이션 끔 */
+#menu *,#menu,#intro *,#result *,#quit *,#stage,.hero{animation:none!important; transition:none!important}
 </style>
 
 </head>
@@ -217,7 +219,7 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
           <ol id="iRules"></ol>
           <div class="ipics" id="iPics" hidden></div>
           <div class="testpick" id="iTest" hidden></div>
-          <div class="goal"><b>통과 조건</b><span id="iGoal"></span><small>통과하면 용돌이 키캡 제작권, 못 해도 일반 키캡. 도전은 1인 1회예요. 시작 후 나가면 미통과로 처리돼요.</small></div>
+          <div class="goal"><b>통과 조건</b><span id="iGoal"></span><small>도전은 1인 1회예요.</small></div>
           <div class="btns"><button class="btn alt" id="iBack">메뉴로</button><button class="btn" id="iOk">확인</button></div>
         </div>
       </div>
@@ -244,7 +246,7 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 /* 운영 설정 (난이도: 지옥 고정). 숫자만 바꾸면 통과 기준이 바뀌어요 */
 const CONFIG={
   tug:{seconds:25, push:0.016, pull:0.06},
-  mole:{seconds:30, pass:35, bad:0.5, gold:0.06, goldPts:3, life:0.7, spawn:0.5, max:5},
+  mole:{seconds:30, pass:35, bad:0.3, gold:0.06, goldPts:3, life:0.9, spawn:0.5, max:5},
   /* 라운드별 속도(막대/초)와 초록 구간 폭. 구간 통과 시간 = 폭/속도: 86,72,61,53,45,42,38ms, 보스 31ms */
   timing:{rounds:8, pass:6, sp:[1.4,1.6,1.8,2.0,2.2,2.25,2.4,4.2], zw:[0.12,0.115,0.11,0.105,0.10,0.095,0.09,0.13]},
   rush:{short:60, long:60}
@@ -286,7 +288,7 @@ function imgOk(k){const im=IMG[k]; return im&&im.complete&&im.naturalWidth>0;}
 /* 성능: 그림을 그릴 크기로 한 번만 줄여 저장해 두고 재사용 */
 const SCALED={};
 function scaled(k,h){
-  const im=IMG[k], hh=Math.max(8,Math.round(h/12)*12), key=k+'@'+hh;
+  const im=IMG[k], hh=Math.max(8,Math.round(h/6)*6), key=k+'@'+hh;
   let cv=SCALED[key];
   if(!cv){
     const ww=Math.max(1,Math.round(hh*im.naturalWidth/im.naturalHeight));
@@ -300,7 +302,7 @@ function drawYong(c,k,cx,bottom,h,o){
   if(!imgOk(k))return false;
   o=o||{};
   const im=IMG[k], w=h*im.naturalWidth/im.naturalHeight, sx=(o.sx||1)*(o.flip?-1:1), sy=o.sy||1;
-  const src=c===ctx?scaled(k,h):im;
+  const src=c===ctx?scaled(k,h*dpr):im;
   c.save(); c.translate(cx,bottom); if(o.rot)c.rotate(o.rot); c.scale(sx,sy);
   c.drawImage(src,-w/2,-h,w,h); c.restore(); return true;
 }
@@ -450,12 +452,12 @@ function perfTick(rdt){
   PERF.acc+=rdt; PERF.n++;
   if(PERF.n>=45){
     const fps=PERF.n/PERF.acc; PERF.acc=0; PERF.n=0;
-    if(fps<40){PERF.low=true; if(PERF.scale>0.6){PERF.scale=Math.max(0.6,PERF.scale-0.2); resize();}}
+    if(fps<40)PERF.low=true;
   }
 }
 function resize(){
   const r=wrap.getBoundingClientRect();
-  W=Math.max(1,r.width); H=Math.max(1,r.height); dpr=PERF.scale;
+  W=Math.max(1,r.width); H=Math.max(1,r.height); dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(cur&&cur.layout)cur.layout();
@@ -489,7 +491,7 @@ function openGame(g){
     const t=document.createElement('div'); const b=document.createElement('b'); b.textContent=pc.score; const sp=document.createElement('span'); sp.textContent=pc.text;
     t.appendChild(b); t.appendChild(sp); d.appendChild(im); d.appendChild(t); pics.appendChild(d);
   });
-  const ib=IMG_SRC[cur.introImg]||IMG_SRC.bow; if(ib){$('iBow').src=ib; $('iBow').hidden=false;}
+  $('iBow').hidden=true;
   $('intro').hidden=false;
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
 }
@@ -514,7 +516,25 @@ function loop(ts){
   if(phase==='ready')drawReady(); else if(phase==='intro'){ctx.fillStyle='rgba(21,23,29,.93)'; ctx.fillRect(0,0,W,H);}
   if(phase!=='menu')raf=requestAnimationFrame(loop);
 }
+const CD={};
+function countImg(n){
+  const key=n+'@'+Math.round(H)+'@'+dpr;
+  if(CD[key])return CD[key];
+  const s=Math.min(H*0.36,220), sh=Math.min(H*0.8,s*3);
+  const im=IMG.sign, sw=sh*im.naturalWidth/im.naturalHeight;
+  const cv=document.createElement('canvas'); cv.width=Math.ceil(sw*dpr); cv.height=Math.ceil(sh*dpr);
+  const g=cv.getContext('2d'); g.scale(dpr,dpr); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,sw,sh);
+  g.font=(sh*(n>0?0.15:0.12))+'px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=n>0?COL.ink:COL.no;
+  g.fillText(n>0?String(n):'GO!',sw/2,sh*0.095,sw*0.6);
+  CD[key]={cv:cv,w:sw,h:sh}; return CD[key];
+}
 function drawReady(){
+  if(imgOk('sign')){
+    ctx.fillStyle='rgba(21,23,29,.93)'; ctx.fillRect(0,0,W,H);
+    const n=readyT>0.4?Math.ceil(readyT-0.4):0, c=countImg(n);
+    ctx.drawImage(c.cv,W/2-c.w/2,H*0.52-c.h/2,c.w,c.h);
+    return;
+  }
   ctx.fillStyle='rgba(21,23,29,.93)'; ctx.fillRect(0,0,W,H);
   const n=readyT>0.4?Math.ceil(readyT-0.4):0;
   const f=n>0?(readyT-0.4)-(n-1):readyT/0.4;
@@ -545,6 +565,7 @@ function showResult(r){
   const ik=r.img||(r.pass?'hug':'cheer_up');
   if(IMG_SRC[ik]){$('rImg').src=IMG_SRC[ik]; $('rImg').hidden=false;} else $('rImg').hidden=true;
   $('stamp').hidden=!r.pass;
+  document.querySelector('#result .staff').hidden=!!r.minimal;
   $('rSub').textContent=r.sub||'';
   const L=$('rLines'); L.innerHTML='';
   (r.lines||[]).forEach(function(t){const d=document.createElement('div'); d.className='line'; d.textContent=t; L.appendChild(d);});
@@ -580,7 +601,7 @@ $('qQuit').addEventListener('click',function(){
   $('quit').hidden=true; pausedFrom=null; if(cur&&cur.drag)cur.drag=null;
   const two=cur===Tug;
   phase='play';
-  finish({pass:false,title:'도전 포기',sub:'도전을 중간에 그만뒀어요',delay:10,reward:two?[{k:'basic',who:'빨강'},{k:'basic',who:'파랑'}]:[{k:'basic'}]});
+  finish({pass:false,title:'도전 포기',minimal:true,img:'cheer_up',delay:10});
 });
 $('iBack').addEventListener('click',toMenu);
 $('iOk').addEventListener('click',function(){
@@ -605,8 +626,8 @@ canvas.addEventListener('pointercancel',onUp);
 /* 1. 키캡 줄다리기 (2인) */
 const Tug={
   name:'키캡 줄다리기', introImg:'ready',
-  rules:['두 사람이 태블릿을 사이에 두고 마주 앉아요. 왼쪽이 빨강, 오른쪽이 파랑이에요.','시작하면 먼저 양쪽 모두 자기 쪽을 한 번씩 터치해요. 둘 다 터치해야 시간이 가요.','자기 쪽 화면을 최대한 빨리 연타하면 키캡이 상대 쪽으로 밀려가요. 둘 다 0.3초 넘게 멈추면 가운데로 조금씩 돌아와요.'],
-  goal:'키캡을 상대 쪽 스위치까지 밀면 승리. '+CONFIG.tug.seconds+'초가 지나면 더 많이 민 쪽이 이겨요. 이긴 쪽은 용돌이 키캡 제작권, 진 쪽은 일반 키캡.',
+  rules:["왼쪽은 참가자(빨강), 오른쪽은 관리자(파랑)예요.","양쪽 모두 한 번씩 터치하면 시작해요.","자기 쪽을 빠르게 연타해서 키캡을 상대 쪽으로 밀어요."],
+  goal:CONFIG.tug.seconds+'초 안에 관리자를 이기기',
   init:function(){this.p=0; this.t=CONFIG.tug.seconds; this.rip=[]; this.ok={L:false,R:false}; this.wait=true; this.lastTap=-9; this.now=0; this.dir=1; this.lead=0; setHud(this.name,CONFIG.tug.seconds+'초');},
   update:function(dt){
     this.now+=dt;
@@ -629,7 +650,7 @@ const Tug={
       return;
     }
     this.lastTap=this.now; this.dir=left?1:-1; this.frame=(this.frame||0)+1;
-    this.p=Math.max(-1,Math.min(1,this.p+(left?1:-1)*CONFIG.tug.push));
+    this.p=Math.max(-1,Math.min(1,this.p+(left?1:-1.5)*CONFIG.tug.push));
     beep((left?440:560)+Math.abs(this.p)*200,0.04);
     const px=W/2+this.p*(W*0.36);
     sparks(px+(left?-30:30),H*0.5,left?COL.n:COL.s,3,260,4);
@@ -643,10 +664,10 @@ const Tug={
     if(why==='time')w=this.p>0.03?'L':this.p<-0.03?'R':'D';
     if(w!=='D'){const sx=w==='L'?W*0.93:W*0.07; sparks(sx,H*0.5,COL.hot,30,700,9); ring(sx,H*0.5,COL.hot,120); shake(14); hitstop(0.12);}
     if(w==='D'){
-      finish({pass:false,img:'lose',title:'무승부',sub:'아슬아슬하게 비겼어요',reward:[{k:'basic',who:'빨강'},{k:'basic',who:'파랑'}]});
+      finish({pass:false,img:'lose',title:'무승부',sub:'아슬아슬하게 비겼어요',reward:[{k:'basic'}]});
     }else{
-      const win=w==='L'?'빨강':'파랑', lose=w==='L'?'파랑':'빨강';
-      finish({pass:true,img:'jump',title:win+' 승리',sub:'',reward:[{k:'yong',who:win},{k:'basic',who:lose}]});
+      if(w==='L')finish({pass:true,img:'jump',title:'참가자 승리',sub:'관리자를 이겼어요!',reward:[{k:'yong'}]});
+      else finish({pass:false,img:'lose',title:'관리자 승리',sub:'아쉽게 졌어요',reward:[{k:'basic'}]});
     }
   },
   draw:function(){
@@ -674,13 +695,13 @@ const Tug={
     const fs=Math.min(H*0.1,52);
     if(this.wait){
       const self=this;
-      [['L',W*0.25,COL.n,'빨강'],['R',W*0.75,COL.s,'파랑']].forEach(function(a){
+      [['L',W*0.25,COL.n,'참가자'],['R',W*0.75,COL.s,'관리자']].forEach(function(a){
         const ok=self.ok[a[0]];
         txt(ok?a[3]+' 준비 완료!':a[3]+' 한 번 터치!',a[1],H*0.2,Math.min(H*0.07,36),ok?COL.ok:a[2]);
       });
       txt('양쪽 모두 터치하면 시작해요',W/2,H*0.84,Math.min(H*0.06,30),COL.ink);
     }else{
-      txt('연타!',W*0.25,H*0.84,fs,COL.n); txt('연타!',W*0.75,H*0.84,fs,COL.s);
+      txt('참가자 연타!',W*0.25,H*0.84,fs,COL.n); txt('관리자 연타!',W*0.75,H*0.84,fs,COL.s);
     }
     this.rip.forEach(function(r){
       ctx.globalAlpha=r.a; ctx.strokeStyle=r.c; ctx.lineWidth=5;
@@ -693,7 +714,7 @@ const Tug={
 const Mole={
   name:'용돌이 두더지',
   pics:[{cls:'plus',imgs:['wave'],score:'+1',text:'깨어 있음'},{cls:'minus',imgs:['sleep'],score:'-1',text:'졸고 있음'},{cls:'gold',imgs:['gold'],score:'+3',text:'황금 용돌이'}],
-  rules:['구멍에서 용돌이가 잠깐 튀어나왔다 들어가요.','깨어 있는 용돌이를 누르면 +1점이에요.','졸고 있는 용돌이를 누르면(깨우면) -1점이에요.','왕관 쓴 황금 용돌이는 +3점! 가끔 아주 잠깐 나와요.','시간이 갈수록 더 자주 나와요.'],
+  rules:["깨어 있는 용돌이를 누르면 +1점","졸고 있는 용돌이를 누르면 -1점","황금 용돌이는 +3점"],
   goal:CONFIG.mole.seconds+'초 안에 '+CONFIG.mole.pass+'점 이상',
   init:function(){
     this.score=0; this.t=CONFIG.mole.seconds; this.el=0; this.spawn=0.5; this.holes=[]; this.pops=[]; this.combo=0; this.best=0;
@@ -717,7 +738,7 @@ const Mole={
       if(free.length&&this.holes.length-free.length<CONFIG.mole.max){
         const h=free[Math.floor(Math.random()*free.length)];
         const rk=Math.random(); h.k=rk<CONFIG.mole.bad?'bad':(Math.random()<CONFIG.mole.gold?'gold':'good');
-        h.v=h.k==='bad'?(Math.random()<0.5?'sleep':'sleep2'):h.k==='gold'?'gold':['wave','hello','smile'][Math.floor(Math.random()*3)]; h.t=0; h.life=Math.max(0.5,CONFIG.mole.life*(1-0.28*k))*(this.el<3?1.3:1)*(h.k==='gold'?0.75:1);
+        h.v=h.k==='bad'?(Math.random()<0.5?'sleep':'sleep2'):h.k==='gold'?'gold':['wave','hello','smile'][Math.floor(Math.random()*3)]; h.t=0; h.life=Math.max(0.65,CONFIG.mole.life*(1-0.25*k))*(this.el<3?1.3:1)*(h.k==='gold'?0.75:1);
       }
       this.spawn=CONFIG.mole.spawn*(1-0.35*k)*warm;
     }
@@ -806,7 +827,7 @@ const Mole={
 /* 3. 저스트 클릭 */
 const Timing={
   name:'저스트 클릭', introImg:'focus',
-  rules:['돋보기를 든 용돌이가 막대 위를 왔다 갔다 해요.','용돌이 발밑 화살표가 초록 구간 안에 있을 때 화면 아무 곳이나 탭하세요.','한 판에 한 번만 누를 수 있어요. 판이 넘어갈수록 조금씩 빨라져요.','마지막 8번째 판은 보스 라운드! 훨씬 빨라지지만 주황 구간이 조금 넓어요.'],
+  rules:["용돌이가 초록 구간에 왔을 때 화면을 탭하세요.","한 판에 한 번! 갈수록 빨라져요."],
   goal:CONFIG.timing.rounds+'번 중 '+CONFIG.timing.pass+'번 이상 성공',
   init:function(){
     this.round=0; this.hits=0; this.res=[]; this.press=0; this.fb=''; this.fbc=COL.ok; this.fbT=0; this.mp=0;
@@ -859,7 +880,7 @@ const Timing={
       ctx.fillStyle=r===1?COL.ok:r===0?COL.no:(i===n-1?COL.hot:COL.cap); ctx.fill();
       ctx.lineWidth=3; ctx.strokeStyle=COL.ink; ctx.stroke();
     }
-    const bw=Math.min(W*0.86,1000), bx=(W-bw)/2, bh=Math.min(H*0.12,70), by=H*0.4-bh/2; this.geo={bx:bx,bw:bw,by:by,bh:bh};
+    const bw=W*0.94, bx=(W-bw)/2, bh=Math.min(H*0.17,150), by=H*0.42-bh/2; this.geo={bx:bx,bw:bw,by:by,bh:bh};
     ctx.lineWidth=3; ctx.strokeStyle=COL.ink;
     ctx.fillStyle=COL.plate; rr(ctx,bx,by,bw,bh,bh/2); ctx.fill(); ctx.stroke();
     ctx.lineWidth=2; ctx.strokeStyle='rgba(21,23,29,.25)';
@@ -867,16 +888,16 @@ const Timing={
     ctx.lineWidth=3; ctx.strokeStyle=COL.ink;
     const zx=bx+bw*(this.zc-this.zw/2), zw=bw*this.zw;
     ctx.save(); ctx.fillStyle=this.final?'#ff8a3d':COL.ok; rr(ctx,zx,by,zw,bh,Math.min(bh/2,zw/2)); ctx.fill(); ctx.restore(); ctx.stroke();
-    if(this.final&&this.state==='run')txt('마지막 보스 라운드',W/2,H*0.22,Math.min(H*0.08,46),COL.no);
+    if(this.final&&this.state==='run')txt('마지막 보스 라운드',W/2,H*0.14,Math.min(H*0.08,52),COL.no);
     const p=this.state==='run'?this.pos():this.mp;
     ctx.save(); ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.moveTo(bx+bw*p-9,by+bh+6); ctx.lineTo(bx+bw*p+9,by+bh+6); ctx.lineTo(bx+bw*p,by+bh-6); ctx.closePath(); ctx.fill(); ctx.restore();
-    if(!drawYong(ctx,'aim',bx+bw*p,by+bh*0.8,bh*2.6,{rot:this.state==='run'?Math.sin(this.t*18)*0.04:0,sy:1-this.press*0.18,sx:1+this.press*0.12}))drawKey(ctx,bx+bw*p,by+bh/2,bh*1.4,{top:COL.hot,side:COL.hotSide,dish:'#ffd65c'});
-    const bs=Math.min(H*0.28,W*0.28);
+    if(!drawYong(ctx,'aim',bx+bw*p,by+bh*0.8,Math.min(bh*2.2,H*0.3),{rot:this.state==='run'?Math.sin(this.t*18)*0.04:0,sy:1-this.press*0.18,sx:1+this.press*0.12}))drawKey(ctx,bx+bw*p,by+bh/2,bh*1.4,{top:COL.hot,side:COL.hotSide,dish:'#ffd65c'});
+    const bs=Math.min(H*0.34,W*0.3);
     if(this.final)drawYong(ctx,'boss',W/2+bs*1.3,H*0.77+bs*0.5,bs*1.2);
     drawKey(ctx,W/2,H*0.77,bs,{press:this.press,top:COL.ink,side:'#000',dish:'#2a2e38',face:'none'});
     txt('TAP',W/2,H*0.77-bs*0.05+this.press*bs*0.05,bs*0.26,COL.hot,'center',null,MONO);
     if(this.state==='fb'){
-      txt(this.fb,W/2,H*0.22,Math.min(H*0.12,70),this.fbc);
+      txt(this.fb,W/2,H*0.14,Math.min(H*0.12,80),this.fbc);
       const ok=this.fbc===COL.ok, fh=bs*1.25;
       const ip=easeBack((0.85-this.fbT)/0.25);
       drawYong(ctx,ok?(this.fb==='퍼펙트!'&&imgOk('perfect')?'perfect':'thumb'):'oops',W/2-bs*1.25,H*0.77+bs*0.5,fh*ip);
@@ -887,7 +908,7 @@ const Timing={
 /* 4. 자석 러시아워: 왼쪽 벽 N극, 오른쪽 벽 S극. 같은 극 자동차는 그 벽 쪽 한 칸(반발 구역)에 못 들어가요 */
 const Rush={
   name:'자석 러시아워', introImg:'car_drive',
-  rules:['차를 손가락으로 끌어서 움직여요. 가로 차는 좌우로, 세로 차는 위아래로만 가요.','빨간 차(N)는 왼쪽 빗금 칸에 들어갈 수 없어요.','파란 차(S)는 오른쪽 빗금 칸에 들어갈 수 없어요.','회색 차는 자석 벽의 제한을 받지 않아요. 용돌이가 탄 노란 차를 아래 출구로 빼내세요.'],
+  rules:["차를 끌어서 노란 차를 아래 출구로 빼내세요.","빨간 차(N)는 왼쪽, 파란 차(S)는 오른쪽 빗금 칸에 못 들어가요."],
   goal:'',
   init:function(){
     const picked=this.pick>=0&&this.pick<PUZZLES.length;
@@ -1054,8 +1075,7 @@ const Rush={
       ctx.save(); ctx.lineWidth=3; ctx.strokeStyle=COL.ink;
       ctx.fillStyle=m[3]; rr(ctx,m[1]+shake,wy+8,wallW,wh,14); ctx.fill(); ctx.stroke();
       ctx.fillStyle=m[2]; rr(ctx,m[1]+shake,wy,wallW,wh,14); ctx.fill(); ctx.stroke();
-      txt(m[0],m[1]+wallW/2+shake,wy+wh/2,wallW*0.7,'#ffffff','center',null,MONO);
-      txt(m[0]==='N'?'N극':'S극',m[1]+wallW/2+shake,wy+wh*0.12,Math.min(18,wallW*0.26),'#ffffff');
+      for(let q=0;q<5;q++)txt(m[0],m[1]+wallW/2+shake,wy+wh*(0.1+q*0.2),wallW*0.55,'#ffffff','center',null,MONO);
       ctx.restore();
     });
     /* 판 */
@@ -1078,11 +1098,13 @@ const Rush={
     /* 출구 */
     const ex=ox+this.exit*cs;
     ctx.fillStyle=COL.cap; ctx.fillRect(ex+4,oy+bh-2,cs-8,14);
-    const open=this.out>0, eh=Math.min(34,H-oy-bh-20);
-    if(open){ctx.save(); ctx.globalAlpha=0.35+0.25*Math.sin(performance.now()/80); ctx.fillStyle=COL.ok; ctx.fillRect(ex,oy+bh-cs*0.5,cs,cs*0.5+eh+16); ctx.restore();}
-    ctx.fillStyle=open?COL.ok:COL.hot; ctx.strokeStyle=COL.ink; ctx.lineWidth=3;
-    rr(ctx,ex+cs*0.12,oy+bh+14,cs*0.76,eh,8); ctx.fill(); ctx.stroke();
-    txt(open?'열림!':'출구',ex+cs/2,oy+bh+14+eh/2,Math.min(18,cs*0.24),open?'#ffffff':COL.ink);
+    const open=this.out>0, eh=Math.max(30,Math.min(70,H-oy-bh-14)), ew=cs*1.6, exx=ex+cs/2-ew/2, ey=oy+bh+8;
+    if(open){ctx.save(); ctx.globalAlpha=0.5; ctx.fillStyle=COL.ok; ctx.fillRect(ex,oy+bh-cs*0.5,cs,cs*0.5+eh+16); ctx.restore();}
+    ctx.fillStyle=open?COL.ok:COL.no; ctx.strokeStyle=COL.ink; ctx.lineWidth=4;
+    rr(ctx,exx,ey,ew,eh,12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#ffffff'; const tw=eh*0.32, tx=exx+ew*0.18, tcy=ey+eh/2;
+    ctx.beginPath(); ctx.moveTo(tx-tw/2,tcy-tw*0.35); ctx.lineTo(tx+tw/2,tcy-tw*0.35); ctx.lineTo(tx,tcy+tw*0.45); ctx.closePath(); ctx.fill();
+    txt(open?'열림!':'출구',exx+ew*0.58,tcy,Math.min(eh*0.55,cs*0.42),'#ffffff');
     ctx.restore();
     /* 차 (출구로 나가는 중이면 판 밖으로 잘라서) */
     ctx.save(); ctx.beginPath(); ctx.rect(ox-6,oy-6,bw+12,bh+12); ctx.rect(ex,oy+bh,cs,H); ctx.clip();
@@ -1102,7 +1124,7 @@ replay($('menu'));
 function drawPics(){
   document.querySelectorAll('canvas.pic').forEach(function(cv){
     const r=cv.getBoundingClientRect(); if(r.width<2||r.height<2)return;
-    const d=Math.min(1.5,window.devicePixelRatio||1), w=r.width, h=r.height;
+    const d=Math.min(2,window.devicePixelRatio||1), w=r.width, h=r.height;
     cv.width=Math.round(w*d); cv.height=Math.round(h*d);
     const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h);
     const k=Math.min(w/235,h/128), cx=w/2, cy=h/2;
