@@ -45,7 +45,7 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .top{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap}
 .title{display:flex; gap:8px; margin:0}
 .title span{
-  font-family:var(--font-display); font-weight:400; font-size:clamp(44px,6.6vw,104px); line-height:1;
+  font-family:var(--font-display); font-weight:400; font-size:clamp(56px,8.6vw,140px); line-height:1;
   background:var(--cap); border:var(--b); border-radius:12px; padding:.14em .2em .1em;
   box-shadow:0 7px 0 var(--ink);
 }
@@ -274,8 +274,8 @@ const CONFIG={
   tug:{seconds:25, push:0.016, pull:0.06},
   mole:{seconds:30, pass:35, bad:0.24, gold:0.06, goldPts:3, life:0.9, spawn:0.5, max:5},
   /* 라운드별 속도(막대/초)와 초록 구간 폭. 구간 통과 시간 = 폭/속도: 86,72,61,53,45,42,38ms, 보스 31ms */
-  timing:{rounds:8, pass:6, sp:[1.4,1.6,1.8,2.0,2.2,2.25,2.4,4.2], zw:[0.12,0.115,0.11,0.105,0.10,0.095,0.09,0.13]},
-  rush:{short:60, long:60}
+  timing:{rounds:8, pass:5, sp:[1.4,1.6,1.8,2.0,2.2,2.25,2.4,4.2], zw:[0.12,0.115,0.11,0.105,0.10,0.095,0.09,0.13]},
+  rush:{short:90, long:90}
 };
 /* 러시아워 퍼즐: [가로?, 고정 줄/칸, 길이, 극(X=주인공 O=무극 N S), 위치]. 모두 풀이 검증됨(최소 13~14수) */
 /* 각 퍼즐의 최소 수 (제한 시간은 CONFIG.rush, 지금은 모두 60초) */
@@ -525,7 +525,7 @@ function openGame(g){
       tp.appendChild(b);
     });
   }
-  renderLB($('iLB'),cur===Rush);
+  renderLB($('iLB'),lbOf(cur));
   const pics=$('iPics'); pics.innerHTML=''; pics.hidden=!cur.pics;
   (cur.pics||[]).forEach(function(pc){
     const d=document.createElement('div'); d.className='ipic '+pc.cls;
@@ -603,48 +603,52 @@ function finish(r){
   phase='done'; clearTimeout(resultTimer); resultTimer=setTimeout(function(){if(phase==='done')showResult(r);},r.delay||500);
 }
 /* 자석 러시아워 리더보드 (이 기기에 저장) */
-const LBKEY='kc-rush-lb';
-function lbLoad(){try{const a=JSON.parse(localStorage.getItem(LBKEY)||'[]'); return Array.isArray(a)?a:[];}catch(_){return [];}}
-function lbSave(a){try{localStorage.setItem(LBKEY,JSON.stringify(a));}catch(_){}}
-function renderLB(el,show,hi){
-  el.hidden=!show; if(!show)return;
-  const a=lbLoad().slice(0,10);
+/* 게임별 리더보드 (이 기기에 저장) */
+const LBS={
+  rush:{key:'kc-rush-lb',title:'러시아워 순위',asc:true,fmt:function(it){return it.s.toFixed(1)+'초';}},
+  mole:{key:'kc-mole-lb',title:'두더지 순위',asc:false,fmt:function(it){return it.s+'개';}},
+  timing:{key:'kc-timing-lb',title:'저스트 클릭 순위',asc:false,fmt:function(it){return it.s+'번'+(it.p?' · 퍼펙트 '+it.p:'');}}
+};
+function lbOf(g){return g===Rush?'rush':g===Mole?'mole':g===Timing?'timing':null;}
+function lbLoad(k){try{const a=JSON.parse(localStorage.getItem(LBS[k].key)||'[]'); return Array.isArray(a)?a:[];}catch(_){return [];}}
+function lbSave(k,a){try{localStorage.setItem(LBS[k].key,JSON.stringify(a));}catch(_){}}
+function lbSort(k,a){const asc=LBS[k].asc; a.sort(function(x,y){const d=asc?x.s-y.s:y.s-x.s; return d||((y.p||0)-(x.p||0))||(x.d-y.d);}); return a;}
+function renderLB(el,k){
+  el.hidden=!k; if(!k)return;
+  const a=lbSort(k,lbLoad(k)).slice(0,10);
   el.innerHTML='';
-  const h=document.createElement('h3'); h.textContent='러시아워 순위'; el.appendChild(h);
-  const addReset=function(){
-    const b=document.createElement('button'); b.type='button'; b.className='lbreset'; b.textContent='순위 초기화';
-    b.addEventListener('click',function(){
-      if(!b.classList.contains('arm')){b.classList.add('arm'); b.textContent='한 번 더 누르면 모두 삭제'; setTimeout(function(){if(b.isConnected){b.classList.remove('arm'); b.textContent='순위 초기화';}},3000); return;}
-      lbSave([]); renderLB(el,true);
-    });
-    el.appendChild(b);
-  };
+  const h=document.createElement('h3'); h.textContent=LBS[k].title; el.appendChild(h);
   if(!a.length){const e=document.createElement('div'); e.className='empty'; e.textContent='아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!'; el.appendChild(e); return;}
   const ol=document.createElement('ol');
   a.forEach(function(it,i){
-    const li=document.createElement('li'); if(i<3)li.className='m'+(i+1); else if(hi===i)li.style.background='#fff4c2';
+    const li=document.createElement('li'); if(i<3)li.className='m'+(i+1);
     const rk=document.createElement('span'); rk.className='rk'; rk.textContent=String(i+1);
     const nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.n;
-    const tm=document.createElement('span'); tm.className='tm'; tm.textContent=it.s.toFixed(1)+'초';
+    const tm=document.createElement('span'); tm.className='tm'; tm.textContent=LBS[k].fmt(it);
     li.appendChild(rk); li.appendChild(nm); li.appendChild(tm); ol.appendChild(li);
   });
   el.appendChild(ol);
-  addReset();
+  const b=document.createElement('button'); b.type='button'; b.className='lbreset'; b.textContent='순위 초기화';
+  b.addEventListener('click',function(){
+    if(!b.classList.contains('arm')){b.classList.add('arm'); b.textContent='한 번 더 누르면 모두 삭제'; setTimeout(function(){if(b.isConnected){b.classList.remove('arm'); b.textContent='순위 초기화';}},3000); return;}
+    lbSave(k,[]); renderLB(el,k);
+  });
+  el.appendChild(b);
 }
 let nickPending=null;
 $('nickOk').addEventListener('click',function(){
-  if(nickPending===null)return;
-  const n=($('nickIn').value||'').trim().slice(0,10)||'익명';
-  const a=lbLoad(); const it={n:n,s:nickPending,d:Date.now()}; a.push(it);
-  a.sort(function(x,y){return x.s-y.s;}); lbSave(a.slice(0,50));
+  if(!nickPending)return;
+  const k=nickPending.k, n=($('nickIn').value||'').trim().slice(0,10)||'익명';
+  const a=lbLoad(k); const it={n:n,s:nickPending.s,p:nickPending.p||0,d:Date.now()}; a.push(it);
+  lbSort(k,a); lbSave(k,a.slice(0,50));
   const rank=a.indexOf(it)+1;
-  $('nickMsg').textContent=n+' 님, '+nickPending.toFixed(1)+'초로 '+rank+'위 등록!';
+  $('nickMsg').textContent=n+' 님, '+LBS[k].fmt(it)+'로 '+rank+'위 등록!';
   nickPending=null; $('nickOk').disabled=true; $('nickIn').disabled=true; $('nickIn').blur();
 });
 $('nickIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('nickOk').click();});
 function showResult(r){
   const nk=$('rNick');
-  if(typeof r.lbTime==='number'){nickPending=r.lbTime; nk.hidden=false; $('nickIn').value=''; $('nickIn').disabled=false; $('nickOk').disabled=false; $('nickMsg').textContent='';}
+  if(r.lb){nickPending=r.lb; nk.hidden=false; $('nickIn').value=''; $('nickIn').disabled=false; $('nickOk').disabled=false; $('nickMsg').textContent='';}
   else{nickPending=null; nk.hidden=true;}
   $('rTitle').textContent=r.title;
   $('rTitle').style.color=COL.ink;
@@ -836,7 +840,7 @@ const Mole={
     if(this.t<=0){
       const ok=this.score>=CONFIG.mole.pass;
       const rec=this.score+'점 / 목표 '+CONFIG.mole.pass+'점 · 최고 '+this.best+'콤보';
-      finish(ok?{pass:true,title:'도전 성공',sub:rec,reward:[{k:'yong'}]}
+      finish(ok?{pass:true,title:'도전 성공',sub:rec,reward:[{k:'yong'}],lb:{k:'mole',s:this.score}}
                :{pass:false,title:'도전 미통과',sub:rec,reward:[{k:'basic'}]});
     }
   },
@@ -916,7 +920,7 @@ const Timing={
   rules:["용돌이가 초록 구간에 왔을 때 화면을 탭하세요.","한 판에 한 번! 갈수록 빨라져요."],
   goal:CONFIG.timing.rounds+'번 중 '+CONFIG.timing.pass+'번 이상 성공',
   init:function(){
-    this.round=0; this.hits=0; this.res=[]; this.press=0; this.fb=''; this.fbc=COL.ok; this.fbT=0; this.mp=0;
+    this.round=0; this.hits=0; this.perfects=0; this.res=[]; this.press=0; this.fb=''; this.fbc=COL.ok; this.fbT=0; this.mp=0;
     this.newRound(); setHud(this.name,'0 / '+CONFIG.timing.rounds);
   },
   newRound:function(){
@@ -944,7 +948,7 @@ const Timing={
     const G=this.geo||{bx:0,bw:W,by:H*0.4,bh:40}, mx=G.bx+G.bw*p, my=G.by+G.bh/2;
     if(ok){
       this.hits++; this.res.push(1);
-      const perfect=d<=this.zw*0.08;
+      const perfect=d<=this.zw*0.08; if(perfect)this.perfects++;
       this.fb=perfect?'퍼펙트!':'딱!'; this.fbc=COL.ok; beep(perfect?980:760,0.12);
       sparks(mx,my,perfect?COL.hot:COL.ok,perfect?26:14,perfect?620:420,perfect?9:7); ring(mx,my,perfect?COL.hot:COL.ok,perfect?140:90);
       if(perfect){shake(8); hitstop(0.08); setTimeout(function(){beep(1320,0.12);},90);} else shake(3);
@@ -955,7 +959,7 @@ const Timing={
   over:function(){
     const ok=this.hits>=CONFIG.timing.pass;
     const rec=this.hits+'번 성공 / 목표 '+CONFIG.timing.pass+'번 ('+CONFIG.timing.rounds+'번 중)';
-    finish(ok?{pass:true,title:'도전 성공',sub:rec,reward:[{k:'yong'}]}
+    finish(ok?{pass:true,title:'도전 성공',sub:rec,reward:[{k:'yong'}],lb:{k:'timing',s:this.hits,p:this.perfects}}
              :{pass:false,title:'도전 미통과',sub:rec,reward:[{k:'basic'}]});
   },
   draw:function(){
@@ -1074,7 +1078,7 @@ const Rush={
       sparks(ex,ey,COL.hot,30,650,9); ring(ex,ey,COL.ok,130); shake(12); hitstop(0.1);
       popText('탈출!',W/2,H*0.4,COL.hot,Math.min(110,H*0.16));
       const tsec=Math.round((this.sec-this.t)*10)/10;
-      finish({pass:true,img:'car_cheer',title:'탈출 성공',sub:tsec.toFixed(1)+'초 · '+this.moves+'수 이동',reward:[{k:'yong'}],lbTime:tsec,delay:900});
+      finish({pass:true,img:'car_cheer',title:'탈출 성공',sub:tsec.toFixed(1)+'초 · '+this.moves+'수 이동',reward:[{k:'yong'}],lb:{k:'rush',s:tsec},delay:900});
     }
   },
   update:function(dt){
