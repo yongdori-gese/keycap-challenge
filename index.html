@@ -26,7 +26,8 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%; overscroll-behavior:none; touch-action:none}
+html:fullscreen,html:-webkit-full-screen{width:100%; height:100%}
 body{
   margin:0; color:var(--ink); font-family:var(--font-body); font-size:16px;
   background-color:var(--plate);
@@ -44,7 +45,7 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .top{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap}
 .title{display:flex; gap:8px; margin:0}
 .title span{
-  font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5.2vw,64px); line-height:1;
+  font-family:var(--font-display); font-weight:400; font-size:clamp(44px,6.6vw,104px); line-height:1;
   background:var(--cap); border:var(--b); border-radius:12px; padding:.14em .2em .1em;
   box-shadow:0 7px 0 var(--ink);
 }
@@ -54,8 +55,9 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .title span.gap{background:none; border:0; box-shadow:none; padding:0 .05em}
 .sub{margin:14px 0 0; font-size:clamp(15px,1.7vw,20px); font-weight:700; color:var(--mute)}
 .topr{display:flex; align-items:flex-end; gap:14px}
-.hero{height:clamp(70px,11vh,120px); width:auto; display:block; transform:rotate(4deg); animation:none!important}
-.lvl{display:flex; align-items:center; gap:10px; background:var(--ink); color:#fff; border-radius:999px; padding:8px 16px 8px 10px; font-weight:800}
+.fsbtn{font-size:clamp(16px,1.5vw,24px); padding:10px 18px; min-height:0}
+.hero{height:clamp(100px,17vh,200px); width:auto; display:block; transform:rotate(4deg); animation:none!important}
+.lvl{display:flex; align-items:center; gap:12px; background:var(--ink); color:#fff; border-radius:999px; padding:12px 24px 12px 18px; font-weight:800; font-size:clamp(18px,1.9vw,32px)}
 .lvl i{font-style:normal; background:var(--no); border-radius:999px; padding:3px 12px}
 
 .grid{flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:20px 22px; padding-bottom:10px}
@@ -69,13 +71,13 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 }
 .key:active{transform:translateY(8px); box-shadow:0 2px 0 var(--ink)}
 .key .band{display:flex; width:100%; box-sizing:border-box; background:var(--c); border-bottom:var(--b); padding:14px 18px; justify-content:space-between; align-items:center}
-.key .who{font-weight:800; font-size:14px; background:var(--cap); border:2px solid var(--ink); border-radius:8px; padding:2px 8px}
+.key .who{font-weight:800; font-size:clamp(16px,1.5vw,24px); background:var(--cap); border:2px solid var(--ink); border-radius:8px; padding:2px 8px}
 .key .glyph{font-family:var(--font-display); font-size:30px; line-height:1; color:var(--ink)}
 .key .body{width:100%; box-sizing:border-box; flex:1; min-height:0; display:flex; flex-direction:column; gap:6px; padding:14px 18px 14px}
 .key .legend{font-family:var(--font-display); font-weight:400; font-size:clamp(22px,2.4vw,38px); line-height:1.1; white-space:nowrap}
 .key .desc{font-size:clamp(14px,1.35vw,17px); line-height:1.35; font-weight:800; color:var(--mute); min-height:2.7em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all}
 .key .pic{flex:1 1 auto; min-height:60px; width:100%; height:100%; display:block}
-#intro{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(21,23,29,.55); z-index:6}
+#intro{position:absolute; inset:0; display:flex; gap:24px; align-items:center; justify-content:center; padding:16px; background:rgba(21,23,29,.55); z-index:6}
 .card.rules{text-align:left; max-width:min(860px,92vw); align-items:stretch; max-height:100%; overflow-y:auto}
 .card.rules h2{text-align:left}
 .card.rules{position:relative}
@@ -117,7 +119,7 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .back:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink)}
 .ttl{font-family:var(--font-display); font-size:30px; line-height:1}
 .note{color:var(--mute); font-weight:700; font-size:15px}
-.num{font-family:var(--font-mono); font-weight:800; font-size:28px; font-variant-numeric:tabular-nums; background:var(--ink); color:var(--hot); border-radius:12px; padding:4px 14px; min-width:96px; text-align:center}
+.num{font-family:var(--font-mono); font-weight:800; font-size:clamp(30px,3.4vw,58px); font-variant-numeric:tabular-nums; background:var(--ink); color:var(--hot); border-radius:12px; padding:4px 14px; min-width:96px; text-align:center}
 #wrap{flex:1; min-height:0; position:relative; border:var(--b); border-radius:22px; overflow:hidden; background:var(--cap); box-shadow:0 8px 0 var(--ink)}
 canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 
@@ -136,6 +138,20 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 .rw.yong .mini{background:#fff3c4}
 .rw b{display:block; font-size:19px; font-weight:800}
 .rw span.t{font-size:14px; font-weight:700; color:var(--ink); opacity:.75}
+.lb{max-width:420px; align-items:stretch; text-align:left; gap:8px; align-self:center}
+.lb h3{margin:0; font-family:var(--font-display); font-weight:400; font-size:clamp(28px,2.6vw,44px)}
+.lb ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px}
+.lb li{display:flex; align-items:center; gap:12px; font-size:clamp(18px,1.6vw,26px); font-weight:800; border-bottom:2px dashed var(--dot); padding:4px 2px}
+.lb li .rk{width:2em; font-family:var(--font-mono); color:var(--mute)} .lb li:nth-child(1) .rk{color:#c98a00}
+.lb li .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb li .tm{font-family:var(--font-mono)}
+.lb .empty{color:var(--mute); font-weight:700; font-size:18px}
+.nick{width:100%; display:flex; flex-direction:column; gap:8px; background:var(--plate); border-radius:14px; padding:12px}
+.nick label{font-weight:800; font-size:17px}
+.nrow{display:flex; gap:10px}
+.nrow input{flex:1; min-width:0; font:inherit; font-size:22px; font-weight:800; padding:10px 14px; border:var(--b); border-radius:12px; user-select:text; -webkit-user-select:text}
+.nrow .btn{padding:8px 22px; min-height:0}
+.nmsg{font-weight:800; font-size:18px; color:var(--ok)}
 .staff{font-size:15px; font-weight:800; color:var(--ink); background:var(--plate); border-radius:999px; padding:6px 14px}
 .goal small{display:block; font-size:15px; font-weight:700; margin-top:4px}
 .card{
@@ -187,13 +203,13 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
         <h1 class="title" aria-label="키캡 챌린지"><span>키</span><span>캡</span><span class="gap"></span><span>챌</span><span>린</span><span class="hot">지</span></h1>
         <p class="sub">통과하면 <b style="color:var(--ink)">용돌이 키캡 제작권</b>, 아쉽게 못 넘어도 일반 키캡을 만들어 가요!</p>
       </div>
-      <div class="topr"><img class="hero" id="hero" alt="용돌이" hidden><div class="lvl">난이도: <i>지옥</i></div></div>
+      <div class="topr"><button class="btn alt fsbtn" id="fsBtn" type="button">전체화면</button><img class="hero" id="hero" alt="용돌이" hidden><div class="lvl">난이도: <i>지옥</i></div></div>
     </div>
     <div class="grid">
-      <div class="key" role="button" tabindex="0" data-game="tug" style="--c:#ff9aa0"><span class="band"><span class="who">2인</span><span class="glyph">↔</span></span><span class="body"><span class="legend">키캡 줄다리기</span><span class="desc">2명이 좌우에서 빠르게 연타!</span><canvas class="pic" data-pic="tug" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
-      <div class="key" role="button" tabindex="0" data-game="mole" style="--c:#ffc61a"><span class="band"><span class="who">1인</span><span class="glyph">✕</span></span><span class="body"><span class="legend">용돌이 두더지</span><span class="desc">깨어 있는 용돌이만 빠르게 터치!</span><canvas class="pic" data-pic="mole" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
-      <div class="key" role="button" tabindex="0" data-game="timing" style="--c:#7ee0b2"><span class="band"><span class="who">1인</span><span class="glyph">◎</span></span><span class="body"><span class="legend">저스트 클릭</span><span class="desc">초록 구간에 맞춰 정확하게 터치!</span><canvas class="pic" data-pic="timing" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
-      <div class="key" role="button" tabindex="0" data-game="rush" style="--c:#9db8ff"><span class="band"><span class="who">1인</span><span class="glyph">N·S</span></span><span class="body"><span class="legend">자석 러시아워</span><span class="desc">차를 움직여 용돌이 탈출!</span><canvas class="pic" data-pic="rush" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
+      <div class="key" role="button" tabindex="0" data-game="tug" style="--c:#ff9aa0"><span class="band"><span class="who">연타</span><span class="glyph">↔</span></span><span class="body"><span class="legend">키캡 줄다리기</span><span class="desc">2명이 좌우에서 빠르게 연타!</span><canvas class="pic" data-pic="tug" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
+      <div class="key" role="button" tabindex="0" data-game="mole" style="--c:#ffc61a"><span class="band"><span class="who">순발력</span><span class="glyph">✕</span></span><span class="body"><span class="legend">용돌이 두더지</span><span class="desc">깨어 있는 용돌이만 빠르게 터치!</span><canvas class="pic" data-pic="mole" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
+      <div class="key" role="button" tabindex="0" data-game="timing" style="--c:#7ee0b2"><span class="band"><span class="who">타이밍</span><span class="glyph">◎</span></span><span class="body"><span class="legend">저스트 클릭</span><span class="desc">초록 구간에 맞춰 정확하게 터치!</span><canvas class="pic" data-pic="timing" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
+      <div class="key" role="button" tabindex="0" data-game="rush" style="--c:#9db8ff"><span class="band"><span class="who">퍼즐</span><span class="glyph">N·S</span></span><span class="body"><span class="legend">자석 러시아워</span><span class="desc">차를 움직여 용돌이 탈출!</span><canvas class="pic" data-pic="rush" aria-hidden="true"></canvas><span class="go">터치해서 도전</span></span></div>
     </div>
     <div class="foot"><span>물리학 실험부 · 2026 용인 AI·과학 페스타</span><span>통과: 용돌이 키캡 제작권 · 미통과: 일반 키캡 · 도전은 1인 1회</span></div>
   </section>
@@ -222,6 +238,7 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
           <div class="goal"><b>통과 조건</b><span id="iGoal"></span><small>도전은 1인 1회예요.</small></div>
           <div class="btns"><button class="btn alt" id="iBack">메뉴로</button><button class="btn" id="iOk">확인</button></div>
         </div>
+        <div class="lb card" id="iLB" hidden></div>
       </div>
       <div id="result" hidden>
         <div class="card">
@@ -230,6 +247,7 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
           <div class="stamp" id="stamp" hidden>합격</div>
           <p id="rSub"></p>
           <div id="rLines"></div>
+          <div class="nick" id="rNick" hidden><label for="nickIn">닉네임을 입력하면 순위에 올라가요</label><div class="nrow"><input id="nickIn" maxlength="10" autocomplete="off" placeholder="닉네임"><button class="btn" id="nickOk">등록</button></div><div class="nmsg" id="nickMsg"></div></div>
           <div class="rewards" id="rReward"></div>
           <div class="staff">결과 화면을 운영진에게 보여주세요!</div>
           <div class="btns"><button class="btn" id="menuBtn">다음 참가자</button></div>
@@ -246,7 +264,7 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 /* 운영 설정 (난이도: 지옥 고정). 숫자만 바꾸면 통과 기준이 바뀌어요 */
 const CONFIG={
   tug:{seconds:25, push:0.016, pull:0.06},
-  mole:{seconds:30, pass:35, bad:0.3, gold:0.06, goldPts:3, life:0.9, spawn:0.5, max:5},
+  mole:{seconds:30, pass:35, bad:0.24, gold:0.06, goldPts:3, life:0.9, spawn:0.5, max:5},
   /* 라운드별 속도(막대/초)와 초록 구간 폭. 구간 통과 시간 = 폭/속도: 86,72,61,53,45,42,38ms, 보스 31ms */
   timing:{rounds:8, pass:6, sp:[1.4,1.6,1.8,2.0,2.2,2.25,2.4,4.2], zw:[0.12,0.115,0.11,0.105,0.10,0.095,0.09,0.13]},
   rush:{short:60, long:60}
@@ -439,6 +457,16 @@ function crossSocket(c,x,y,s,color){
 let cur=null, phase='menu', readyT=0, raf=0, last=0, noteTimer=0, resultTimer=0;
 try{document.documentElement.lang='ko';}catch(_){}
 const _txt=new WeakMap();
+/* 전체화면: 버튼 또는 첫 터치 때 켜기, 아래로 당기는 제스처 막기 */
+function goFull(){
+  const d=document.documentElement, f=d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen;
+  if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{const pr=f.call(d); if(pr&&pr.catch)pr.catch(function(){});}catch(_){}}
+}
+document.getElementById('fsBtn').addEventListener('click',function(e){e.stopPropagation(); goFull();});
+document.addEventListener('pointerdown',goFull,{capture:true});
+document.addEventListener('touchmove',function(e){if(e.target&&e.target.tagName==='INPUT')return; e.preventDefault();},{passive:false});
+function _fsUpd(){const on=!!(document.fullscreenElement||document.webkitFullscreenElement); document.getElementById('fsBtn').hidden=on;}
+document.addEventListener('fullscreenchange',_fsUpd); document.addEventListener('webkitfullscreenchange',_fsUpd);
 function setT(el,v){if(_txt.get(el)!==v){_txt.set(el,v); el.textContent=v;}}
 function setHud(title,val){$('hTitle').textContent=title; setT($('hVal'),val);}
 function toast(s){
@@ -483,6 +511,7 @@ function openGame(g){
       tp.appendChild(b);
     });
   }
+  renderLB($('iLB'),cur===Rush);
   const pics=$('iPics'); pics.innerHTML=''; pics.hidden=!cur.pics;
   (cur.pics||[]).forEach(function(pc){
     const d=document.createElement('div'); d.className='ipic '+pc.cls;
@@ -559,7 +588,41 @@ function finish(r){
   if(phase==='done')return;
   phase='done'; clearTimeout(resultTimer); resultTimer=setTimeout(function(){if(phase==='done')showResult(r);},r.delay||500);
 }
+/* 자석 러시아워 리더보드 (이 기기에 저장) */
+const LBKEY='kc-rush-lb';
+function lbLoad(){try{const a=JSON.parse(localStorage.getItem(LBKEY)||'[]'); return Array.isArray(a)?a:[];}catch(_){return [];}}
+function lbSave(a){try{localStorage.setItem(LBKEY,JSON.stringify(a));}catch(_){}}
+function renderLB(el,show,hi){
+  el.hidden=!show; if(!show)return;
+  const a=lbLoad().slice(0,10);
+  el.innerHTML='';
+  const h=document.createElement('h3'); h.textContent='러시아워 순위'; el.appendChild(h);
+  if(!a.length){const e=document.createElement('div'); e.className='empty'; e.textContent='아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!'; el.appendChild(e); return;}
+  const ol=document.createElement('ol');
+  a.forEach(function(it,i){
+    const li=document.createElement('li'); if(hi===i)li.style.background='#fff4c2';
+    const rk=document.createElement('span'); rk.className='rk'; rk.textContent=(i+1)+'.';
+    const nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.n;
+    const tm=document.createElement('span'); tm.className='tm'; tm.textContent=it.s.toFixed(1)+'초';
+    li.appendChild(rk); li.appendChild(nm); li.appendChild(tm); ol.appendChild(li);
+  });
+  el.appendChild(ol);
+}
+let nickPending=null;
+$('nickOk').addEventListener('click',function(){
+  if(nickPending===null)return;
+  const n=($('nickIn').value||'').trim().slice(0,10)||'익명';
+  const a=lbLoad(); const it={n:n,s:nickPending,d:Date.now()}; a.push(it);
+  a.sort(function(x,y){return x.s-y.s;}); lbSave(a.slice(0,50));
+  const rank=a.indexOf(it)+1;
+  $('nickMsg').textContent=n+' 님, '+nickPending.toFixed(1)+'초로 '+rank+'위 등록!';
+  nickPending=null; $('nickOk').disabled=true; $('nickIn').disabled=true; $('nickIn').blur();
+});
+$('nickIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('nickOk').click();});
 function showResult(r){
+  const nk=$('rNick');
+  if(typeof r.lbTime==='number'){nickPending=r.lbTime; nk.hidden=false; $('nickIn').value=''; $('nickIn').disabled=false; $('nickOk').disabled=false; $('nickMsg').textContent='';}
+  else{nickPending=null; nk.hidden=true;}
   $('rTitle').textContent=r.title;
   $('rTitle').style.color=COL.ink;
   const ik=r.img||(r.pass?'hug':'cheer_up');
@@ -892,7 +955,7 @@ const Timing={
     const p=this.state==='run'?this.pos():this.mp;
     ctx.save(); ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.moveTo(bx+bw*p-9,by+bh+6); ctx.lineTo(bx+bw*p+9,by+bh+6); ctx.lineTo(bx+bw*p,by+bh-6); ctx.closePath(); ctx.fill(); ctx.restore();
     if(!drawYong(ctx,'aim',bx+bw*p,by+bh*0.8,Math.min(bh*2.2,H*0.3),{rot:this.state==='run'?Math.sin(this.t*18)*0.04:0,sy:1-this.press*0.18,sx:1+this.press*0.12}))drawKey(ctx,bx+bw*p,by+bh/2,bh*1.4,{top:COL.hot,side:COL.hotSide,dish:'#ffd65c'});
-    const bs=Math.min(H*0.34,W*0.3);
+    const bs=Math.min(H*0.4,W*0.32);
     if(this.final)drawYong(ctx,'boss',W/2+bs*1.3,H*0.77+bs*0.5,bs*1.2);
     drawKey(ctx,W/2,H*0.77,bs,{press:this.press,top:COL.ink,side:'#000',dish:'#2a2e38',face:'none'});
     txt('TAP',W/2,H*0.77-bs*0.05+this.press*bs*0.05,bs*0.26,COL.hot,'center',null,MONO);
@@ -987,7 +1050,8 @@ const Rush={
       const ex=this.ox+(this.exit+0.5)*this.cs, ey=this.oy+this.cs*6;
       sparks(ex,ey,COL.hot,30,650,9); ring(ex,ey,COL.ok,130); shake(12); hitstop(0.1);
       popText('탈출!',W/2,H*0.4,COL.hot,Math.min(110,H*0.16));
-      finish({pass:true,img:'car_cheer',title:'탈출 성공',sub:this.moves+'수 이동 · '+Math.round(this.sec-this.t)+'초 / 제한 '+this.sec+'초',reward:[{k:'yong'}],delay:900});
+      const tsec=Math.round((this.sec-this.t)*10)/10;
+      finish({pass:true,img:'car_cheer',title:'탈출 성공',sub:tsec.toFixed(1)+'초 · '+this.moves+'수 이동',reward:[{k:'yong'}],lbTime:tsec,delay:900});
     }
   },
   update:function(dt){
