@@ -108,16 +108,16 @@ button:focus-visible{outline:3px dashed var(--s); outline-offset:4px}
 .key .go{display:block; text-align:center; align-self:stretch; font-weight:800; font-size:clamp(18px,1.7vw,28px); background:var(--ink); color:#fff; border-radius:14px; padding:14px 18px}
 .key .band .who{order:1; margin-right:10px} .key .band .glyph{order:3}
 .foot{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:clamp(16px,1.5vw,24px); font-weight:800; color:var(--mute); border-top:2px dashed var(--dot); padding-top:10px}
-.num.warn{background:var(--no); color:#fff}
+.num.warn{background:#d10f1a; color:#fff; outline:4px solid #ffd2d4; transform:scale(1.12); transform-origin:right center}
 @keyframes pulse{to{transform:scale(1.06)}}
 
 /* 게임 화면 */
 #stage{flex:1; min-height:0; display:flex; flex-direction:column; gap:12px}
 .hud{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .hud .l,.hud .r{display:flex; align-items:center; gap:12px; min-width:0}
-.back{background:var(--cap); border:var(--b); border-radius:12px; box-shadow:0 5px 0 var(--ink); padding:8px 16px; min-height:46px; font-weight:800; cursor:pointer}
+.back{background:var(--cap); border:var(--b); border-radius:14px; box-shadow:0 5px 0 var(--ink); padding:10px 22px; min-height:56px; font-weight:800; font-size:clamp(18px,1.7vw,28px); cursor:pointer}
 .back:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink)}
-.ttl{font-family:var(--font-display); font-size:30px; line-height:1}
+.ttl{font-family:var(--font-display); font-size:clamp(30px,3.2vw,54px); line-height:1}
 .note{color:var(--mute); font-weight:700; font-size:15px}
 .num{font-family:var(--font-mono); font-weight:800; font-size:clamp(30px,3.4vw,58px); font-variant-numeric:tabular-nums; background:var(--ink); color:var(--hot); border-radius:12px; padding:4px 14px; min-width:96px; text-align:center}
 #wrap{flex:1; min-height:0; position:relative; border:var(--b); border-radius:22px; overflow:hidden; background:var(--cap); box-shadow:0 8px 0 var(--ink)}
@@ -140,9 +140,17 @@ canvas#cv{display:block; width:100%; height:100%; touch-action:none}
 .rw span.t{font-size:14px; font-weight:700; color:var(--ink); opacity:.75}
 .lb{max-width:420px; align-items:stretch; text-align:left; gap:8px; align-self:center}
 .lb h3{margin:0; font-family:var(--font-display); font-weight:400; font-size:clamp(28px,2.6vw,44px)}
-.lb ol{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px}
+.lb{min-width:min(400px,40vw)} .lb h3{align-self:stretch}
+.lb ol{width:100%; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px}
 .lb li{display:flex; align-items:center; gap:12px; font-size:clamp(18px,1.6vw,26px); font-weight:800; border-bottom:2px dashed var(--dot); padding:4px 2px}
-.lb li .rk{width:2em; font-family:var(--font-mono); color:var(--mute)} .lb li:nth-child(1) .rk{color:#c98a00}
+.lb li .rk{width:2em; height:2em; flex:none; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); color:var(--mute); border-radius:50%}
+.lb li.m1,.lb li.m2,.lb li.m3{border-bottom:0; border-radius:12px; padding:8px 10px; border:3px solid var(--ink)}
+.lb li.m1{background:linear-gradient(90deg,#ffd84d,#fff3b0); font-size:clamp(22px,2vw,32px)}
+.lb li.m2{background:linear-gradient(90deg,#d5dbe5,#f4f6fa)}
+.lb li.m3{background:linear-gradient(90deg,#e0a46b,#f8e0c8)}
+.lb li.m1 .rk{background:#c98a00; color:#fff} .lb li.m2 .rk{background:#8a94a6; color:#fff} .lb li.m3 .rk{background:#a0612a; color:#fff}
+.lbreset{align-self:flex-end; margin-top:6px; font:inherit; font-size:18px; font-weight:800; background:var(--cap); border:2px solid var(--ink); border-radius:10px; padding:6px 12px; cursor:pointer}
+.lbreset.arm{background:var(--no); color:#fff}
 .lb li .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .lb li .tm{font-family:var(--font-mono)}
 .lb .empty{color:var(--mute); font-weight:700; font-size:18px}
@@ -366,6 +374,11 @@ function drawKey(c,cx,cy,s,o){
 }
 function txt(s,x,y,size,color,align,maxW,font){
   ctx.font=size+'px '+(font||FONT); ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=color;
+  if(size>=26&&color!=='#ffffff'){
+    ctx.save(); ctx.lineJoin='round'; ctx.lineWidth=Math.max(2,size*0.07);
+    ctx.strokeStyle=(color===COL.ink||color==='#15171d')?'#ffffff':COL.ink;
+    if(maxW)ctx.strokeText(s,x,y,maxW); else ctx.strokeText(s,x,y); ctx.restore();
+  }
   if(maxW)ctx.fillText(s,x,y,maxW); else ctx.fillText(s,x,y);
 }
 function dots(){
@@ -422,7 +435,7 @@ function drawFX(){
     const q=t.t/0.9, sc=easeBack(t.t/0.25)*(1-Math.max(0,q-0.7)*0.6);
     ctx.save(); ctx.globalAlpha=q>0.75?1-(q-0.75)/0.25:1; ctx.translate(t.x,t.y-q*30); ctx.scale(sc,sc);
     ctx.font=t.z+'px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.lineWidth=t.z*0.16; ctx.strokeStyle=COL.ink; ctx.lineJoin='round'; ctx.strokeText(t.s,0,0);
+    ctx.lineWidth=t.z*0.1; ctx.strokeStyle=COL.ink; ctx.lineJoin='round'; ctx.strokeText(t.s,0,0);
     ctx.fillStyle=t.c; ctx.fillText(t.s,0,0); ctx.restore();
   });
 }
@@ -433,10 +446,11 @@ function drawStar(c,x,y,r,col){
 /* 남은 시간 10초 이하: 화면 가장자리 붉게 */
 function drawWarn(){
   if(phase!=='play'||!cur||cur===Timing||typeof cur.t!=='number'||cur.t>10||(cur===Tug&&cur.wait))return;
-  const a=0.16+0.12*Math.sin(performance.now()/140);
+  const a=0.42+0.2*Math.sin(performance.now()/140);
   const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
-  g.addColorStop(0,'rgba(229,72,77,0)'); g.addColorStop(1,'rgba(229,72,77,'+a.toFixed(3)+')');
+  g.addColorStop(0,'rgba(229,72,77,0)'); g.addColorStop(0.55,'rgba(229,72,77,'+(a*0.35).toFixed(3)+')'); g.addColorStop(1,'rgba(229,72,77,'+a.toFixed(3)+')');
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.save(); ctx.lineWidth=12; ctx.strokeStyle='rgba(209,15,26,'+(a+0.2).toFixed(3)+')'; ctx.strokeRect(6,6,W-12,H-12); ctx.restore();
 }
 
 /* 남은 시간 표시: 10초 이하면 빨갛게 */
@@ -597,16 +611,25 @@ function renderLB(el,show,hi){
   const a=lbLoad().slice(0,10);
   el.innerHTML='';
   const h=document.createElement('h3'); h.textContent='러시아워 순위'; el.appendChild(h);
+  const addReset=function(){
+    const b=document.createElement('button'); b.type='button'; b.className='lbreset'; b.textContent='순위 초기화';
+    b.addEventListener('click',function(){
+      if(!b.classList.contains('arm')){b.classList.add('arm'); b.textContent='한 번 더 누르면 모두 삭제'; setTimeout(function(){if(b.isConnected){b.classList.remove('arm'); b.textContent='순위 초기화';}},3000); return;}
+      lbSave([]); renderLB(el,true);
+    });
+    el.appendChild(b);
+  };
   if(!a.length){const e=document.createElement('div'); e.className='empty'; e.textContent='아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!'; el.appendChild(e); return;}
   const ol=document.createElement('ol');
   a.forEach(function(it,i){
-    const li=document.createElement('li'); if(hi===i)li.style.background='#fff4c2';
-    const rk=document.createElement('span'); rk.className='rk'; rk.textContent=(i+1)+'.';
+    const li=document.createElement('li'); if(i<3)li.className='m'+(i+1); else if(hi===i)li.style.background='#fff4c2';
+    const rk=document.createElement('span'); rk.className='rk'; rk.textContent=String(i+1);
     const nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.n;
     const tm=document.createElement('span'); tm.className='tm'; tm.textContent=it.s.toFixed(1)+'초';
     li.appendChild(rk); li.appendChild(nm); li.appendChild(tm); ol.appendChild(li);
   });
   el.appendChild(ol);
+  addReset();
 }
 let nickPending=null;
 $('nickOk').addEventListener('click',function(){
